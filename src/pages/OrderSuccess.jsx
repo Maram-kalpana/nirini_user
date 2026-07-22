@@ -59,6 +59,40 @@ const OrderSuccess = () => {
   const shipping = Number(order.shipping_charge || 0);
   const total = Number(order.total_amount || 0);
 
+
+  const formatOrderDeliveryDate = (
+  value
+) => {
+  if (!value) {
+    return "";
+  }
+
+  const datePart =
+    String(value)
+      .slice(0, 10);
+
+  return new Date(
+    `${datePart}T00:00:00`
+  ).toLocaleDateString(
+    "en-IN",
+    {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }
+  );
+};
+
+const displayedDeliveryDate =
+  order
+    .courier_estimated_delivery ||
+  order
+    .estimated_delivery ||
+  null;
+
+
+
   const safeParseVariantInfo = (
   value
 ) => {
@@ -252,6 +286,23 @@ const getOrderItemUnitInfo = (
             </div>
           </div>
 
+<div className="border-t border-stone-100 my-6"></div>
+
+<div>
+  <p className="text-xs text-stone-400 uppercase tracking-wider mb-1">
+    Estimated Delivery
+  </p>
+
+  <p className="text-sm font-medium text-stone-700">
+    {displayedDeliveryDate
+      ? formatOrderDeliveryDate(
+          displayedDeliveryDate
+        )
+      : order
+          .estimated_delivery_days ||
+        "Delivery date will be updated soon"}
+  </p>
+</div>
           <div className="border-t border-stone-100 my-6"></div>
 
           <div>
@@ -287,6 +338,7 @@ const getOrderItemUnitInfo = (
 };
 
 export default OrderSuccess;
+
 
 
 
@@ -351,6 +403,63 @@ export default OrderSuccess;
 //   const shipping = Number(order.shipping_charge || 0);
 //   const total = Number(order.total_amount || 0);
 
+//   const safeParseVariantInfo = (
+//   value
+// ) => {
+//   if (!value) return {};
+
+//   if (
+//     typeof value ===
+//     "object"
+//   ) {
+//     return value;
+//   }
+
+//   try {
+//     return JSON.parse(
+//       value
+//     );
+//   } catch {
+//     return {};
+//   }
+// };
+
+// const getOrderItemUnitInfo = (
+//   item
+// ) => {
+//   // const variantInfo =
+//   //   safeParseVariantInfo(
+//   //     item.variant_info
+//   //   );
+//   const variantInfo =
+//   safeParseVariantInfo(
+//     item.variant_info || item.item_data
+//   );
+
+//   const saleMode =
+//     String(
+//       item.sale_mode ||
+//         variantInfo.sale_mode ||
+//         "piece"
+//     )
+//       .trim()
+//       .toLowerCase();
+
+//   const unitName =
+//     item.unit_name ||
+//     variantInfo.unit_name ||
+//     (
+//       saleMode === "meter"
+//         ? "meter"
+//         : "piece"
+//     );
+
+//   return {
+//     saleMode,
+//     unitName,
+//   };
+// };
+
 //   return (
 //     <div className="w-full min-h-[85vh] bg-gradient-to-b from-stone-50 via-white to-stone-50 flex flex-col items-center justify-center py-16 px-4">
 //       <div className="max-w-2xl w-full text-center">
@@ -399,7 +508,7 @@ export default OrderSuccess;
 //               <div className="border-t border-stone-100 my-6"></div>
 //               <p className="text-xs text-stone-400 uppercase tracking-wider mb-3">Items</p>
 //               <div className="space-y-3">
-//                 {items.map((item) => (
+//                 {/* {items.map((item) => (
 //                   <div key={item.id || item.product_id} className="flex gap-3 items-center">
 //                     {item.image && (
 //                       <img
@@ -416,7 +525,46 @@ export default OrderSuccess;
 //                       ₹{Number(item.total_price || item.price * item.quantity || 0).toLocaleString("en-IN")}
 //                     </p>
 //                   </div>
-//                 ))}
+//                 ))} */}
+//                 {items.map((item) => {
+//   const { saleMode, unitName } = getOrderItemUnitInfo(item);
+
+//   const quantity = Number(item.quantity || 0);
+
+//   return (
+//     <div
+//       key={item.id || item.product_id}
+//       className="flex gap-3 items-center"
+//     >
+//       {item.image && (
+//         <img
+//           src={getImageUrl(item.image)}
+//           alt={item.product_name}
+//           className="w-12 h-14 object-cover rounded-lg border border-stone-200"
+//         />
+//       )}
+
+//       <div className="flex-1 min-w-0">
+//         <p className="text-sm font-medium text-stone-800 truncate">
+//           {item.product_name}
+//         </p>
+
+//         <p className="text-xs text-stone-500">
+//           {saleMode === "meter"
+//             ? `Length: ${quantity} ${unitName}`
+//             : `Qty: ${quantity}`}
+//         </p>
+//       </div>
+
+//       <p className="text-sm font-semibold text-stone-800">
+//         ₹{Number(
+//           item.total_price ??
+//             (Number(item.price || 0) * quantity)
+//         ).toLocaleString("en-IN")}
+//       </p>
+//     </div>
+//   );
+// })}
 //               </div>
 //             </>
 //           )}
@@ -483,3 +631,5 @@ export default OrderSuccess;
 // };
 
 // export default OrderSuccess;
+
+

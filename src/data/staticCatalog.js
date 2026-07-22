@@ -757,7 +757,7 @@ export const subCategoryImages = {
 };
 
 export const staticContactInfo = {
-  companyName: "LM Showroom",
+  companyName: "Nirini",
   contactEmail: "hello@llmshop.com",
   phoneNumber: "+91 98852 22227",
   whatsappNumber: "+91 98852 22227",

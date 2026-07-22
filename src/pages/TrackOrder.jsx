@@ -15,6 +15,29 @@ const formatStatusLabel = (status = "") =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
 
+    const formatExpectedDeliveryDate = (
+  value
+) => {
+  if (!value) {
+    return "";
+  }
+
+  const datePart =
+    String(value)
+      .slice(0, 10);
+
+  return new Date(
+    `${datePart}T00:00:00`
+  ).toLocaleDateString(
+    "en-IN",
+    {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }
+  );
+};
+
 const buildTimelineFromOrder = (order) => {
   const apiTimeline = order?.timeline || [];
   if (apiTimeline.length) {
@@ -121,24 +144,84 @@ const TrackOrder = () => {
       }
 
       const fullOrder = await getMyOrder(order.id);
-      setResult({
-        orderId: fullOrder.order_number,
-        orderDbId: fullOrder.id,
-        status: formatStatusLabel(fullOrder.order_status),
-        expectedDate: fullOrder.created_at
-          ? new Date(
-              new Date(fullOrder.created_at).getTime() + 5 * 24 * 60 * 60 * 1000
-            ).toLocaleDateString("en-IN", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })
-          : "",
-        courier: fullOrder.courier_name || fullOrder.shipping_method || "Standard Delivery",
-        trackingNumber: fullOrder.awb_code || fullOrder.tracking_number || fullOrder.order_number,
-        trackingUrl: fullOrder.tracking_url || null,
-        timeline: buildTimelineFromOrder(fullOrder),
-      });
+      // setResult({
+      //   orderId: fullOrder.order_number,
+      //   orderDbId: fullOrder.id,
+      //   status: formatStatusLabel(fullOrder.order_status),
+      //   expectedDate: fullOrder.created_at
+      //     ? new Date(
+      //         new Date(fullOrder.created_at).getTime() + 5 * 24 * 60 * 60 * 1000
+      //       ).toLocaleDateString("en-IN", {
+      //         year: "numeric",
+      //         month: "long",
+      //         day: "numeric",
+      //       })
+      //     : "",
+      //   courier: fullOrder.courier_name || fullOrder.shipping_method || "Standard Delivery",
+      //   trackingNumber: fullOrder.awb_code || fullOrder.tracking_number || fullOrder.order_number,
+      //   trackingUrl: fullOrder.tracking_url || null,
+      //   timeline: buildTimelineFromOrder(fullOrder),
+      // });
+      const finalDeliveryDate =
+  fullOrder
+    .courier_estimated_delivery ||
+  fullOrder
+    .estimated_delivery ||
+  null;
+
+const hasTracking =
+  Boolean(
+    fullOrder.awb_code ||
+    fullOrder.tracking_number
+  );
+
+setResult({
+  orderId:
+    fullOrder.order_number,
+
+  orderDbId:
+    fullOrder.id,
+
+  status:
+    formatStatusLabel(
+      fullOrder.order_status
+    ),
+
+  expectedDate:
+    formatExpectedDeliveryDate(
+      finalDeliveryDate
+    ),
+
+  estimatedDeliveryDays:
+    fullOrder
+      .estimated_delivery_days ||
+    "",
+
+  courier:
+    fullOrder.courier_name ||
+    fullOrder.shipping_method ||
+    (
+      hasTracking
+        ? "Shiprocket Courier"
+        : "Courier not assigned"
+    ),
+
+  trackingNumber:
+    fullOrder.awb_code ||
+    fullOrder.tracking_number ||
+    "",
+
+  hasTracking,
+
+  trackingUrl:
+    fullOrder.tracking_url ||
+    null,
+
+  timeline:
+    buildTimelineFromOrder(
+      fullOrder
+    ),
+});
     } catch (error) {
       console.error("Track order error:", error);
       setErrorMsg(error.response?.data?.message || "Unable to fetch order details.");
@@ -427,7 +510,10 @@ const TrackOrder = () => {
                       <p className="text-[10px] text-stone-400 uppercase tracking-wider mb-0.5">Expected Delivery</p>
                       <p className="font-semibold text-primary text-sm flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5" />
-                        {result.expectedDate}
+                        {/* {result.expectedDate} */}
+                        {result.expectedDate ||
+  result.estimatedDeliveryDays ||
+  "Delivery date will be updated soon"}
                       </p>
                     </div>
                   </div>
@@ -444,7 +530,10 @@ const TrackOrder = () => {
                         <p className="text-xs text-stone-500">Shipping Partner</p>
                         <p className="text-sm font-medium text-stone-800">{result.courier}</p>
                         <p className="text-xs text-stone-500 mt-0.5">
-                          AWB / Tracking: {result.trackingNumber}
+                          {/* AWB / Tracking: {result.trackingNumber} */}
+                         AWB / Tracking: {result.hasTracking
+  ? `Tracking: ${result.trackingNumber}`
+  : "Tracking will be available after AWB assignment"}
                         </p>
                       </div>
                     </div>
@@ -556,7 +645,6 @@ const TrackOrder = () => {
 };
 
 export default TrackOrder;
-
 
 
 
@@ -698,8 +786,9 @@ export default TrackOrder;
 //               day: "numeric",
 //             })
 //           : "",
-//         courier: fullOrder.courier_name || "Standard Delivery",
-//         trackingNumber: fullOrder.tracking_number || fullOrder.order_number,
+//         courier: fullOrder.courier_name || fullOrder.shipping_method || "Standard Delivery",
+//         trackingNumber: fullOrder.awb_code || fullOrder.tracking_number || fullOrder.order_number,
+//         trackingUrl: fullOrder.tracking_url || null,
 //         timeline: buildTimelineFromOrder(fullOrder),
 //       });
 //     } catch (error) {
@@ -719,7 +808,8 @@ export default TrackOrder;
 //     switch(status) {
 //       case "Delivered": return "bg-green-500";
 //       case "In Transit": return "bg-blue-500";
-//       case "Out for Delivery": return "bg-orange-500";
+//       case "Out for Delivery":
+//       case "Out For Delivery": return "bg-orange-500";
 //       case "Shipped": return "bg-purple-500";
 //       default: return "bg-stone-500";
 //     }
@@ -729,7 +819,8 @@ export default TrackOrder;
 //     switch(status) {
 //       case "Delivered": return CheckCircle;
 //       case "In Transit": return Truck;
-//       case "Out for Delivery": return MapPin;
+//       case "Out for Delivery":
+//       case "Out For Delivery": return MapPin;
 //       case "Shipped": return PackageSearch;
 //       default: return Clock;
 //     }
@@ -912,9 +1003,9 @@ export default TrackOrder;
 //                   <Link to="/contact" className="text-xs text-primary hover:underline flex items-center gap-1">
 //                     <Phone className="w-3 h-3" /> Contact Support
 //                   </Link>
-//                   <Link to="/faq" className="text-xs text-primary hover:underline flex items-center gap-1">
+//                   {/* <Link to="/faq" className="text-xs text-primary hover:underline flex items-center gap-1">
 //                     <HelpCircle className="w-3 h-3" /> FAQ
-//                   </Link>
+//                   </Link> */}
 //                 </div>
 //               </div>
 //             </div>
@@ -1004,16 +1095,19 @@ export default TrackOrder;
 //                       <div>
 //                         <p className="text-xs text-stone-500">Shipping Partner</p>
 //                         <p className="text-sm font-medium text-stone-800">{result.courier}</p>
+//                         <p className="text-xs text-stone-500 mt-0.5">
+//                           AWB / Tracking: {result.trackingNumber}
+//                         </p>
 //                       </div>
 //                     </div>
-//                     <div className="flex gap-2">
+//                     {/* <div className="flex gap-2">
 //                       <button className="p-2 hover:bg-white rounded-lg transition" title="Share Tracking">
 //                         <Share2 className="w-4 h-4 text-stone-400" />
 //                       </button>
 //                       <button className="p-2 hover:bg-white rounded-lg transition" title="Download Details">
 //                         <Download className="w-4 h-4 text-stone-400" />
 //                       </button>
-//                     </div>
+//                     </div> */}
 //                   </div>
 //                 </div>
 
@@ -1083,15 +1177,25 @@ export default TrackOrder;
 
 //                 {/* Action Buttons */}
 //                 <div className="px-6 py-4 bg-stone-50 border-t border-stone-100 flex flex-wrap gap-3">
+//                   {result.trackingUrl && (
+//                     <a
+//                       href={result.trackingUrl}
+//                       target="_blank"
+//                       rel="noopener noreferrer"
+//                       className="flex-1 bg-white border border-stone-200 text-stone-700 py-3 rounded-xl text-sm font-medium hover:border-primary hover:text-primary transition flex items-center justify-center gap-2"
+//                     >
+//                       <Truck className="w-4 h-4" /> Track on Courier
+//                     </a>
+//                   )}
 //                   <Link 
 //                     to="/shop" 
 //                     className="flex-1 bg-primary text-white py-3 rounded-xl text-sm font-medium hover:bg-primary/90 transition flex items-center justify-center gap-2"
 //                   >
 //                     <ShoppingBag className="w-4 h-4" /> Continue Shopping
 //                   </Link>
-//                   <button className="px-6 py-3 bg-white border border-stone-200 rounded-xl text-sm font-medium text-stone-700 hover:border-primary hover:text-primary transition flex items-center gap-2">
+//                   {/* <button className="px-6 py-3 bg-white border border-stone-200 rounded-xl text-sm font-medium text-stone-700 hover:border-primary hover:text-primary transition flex items-center gap-2">
 //                     <HelpCircle className="w-4 h-4" /> Need Help?
-//                   </button>
+//                   </button> */}
 //                 </div>
 
 //               </div>
@@ -1104,3 +1208,8 @@ export default TrackOrder;
 // };
 
 // export default TrackOrder;
+
+
+
+
+

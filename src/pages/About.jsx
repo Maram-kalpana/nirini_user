@@ -60,7 +60,7 @@ const About = () => {
               <span className="text-primary italic">Creating Heirlooms</span>
             </h1>
             <p className="text-cream/70 text-base max-w-2xl mx-auto mt-3">
-              Discover the legacy behind LM Showroom - where every saree tells a story of heritage, craftsmanship, and love
+              Discover the legacy behind Nirini - where every saree tells a story of heritage, craftsmanship, and love
             </p>
           </div>
         </div>

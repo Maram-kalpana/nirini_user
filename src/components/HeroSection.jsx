@@ -96,7 +96,7 @@ const HeroSection = () => {
             <h2 className="text-4xl md:text-6xl font-heading font-bold text-primary-foreground leading-tight mb-4">
               {currentBanner.subtitle}
               <br />
-              <span className="text-gold">
+              <span className="text-gold-600">
                 {currentBanner.subtitle1}
               </span>
             </h2>

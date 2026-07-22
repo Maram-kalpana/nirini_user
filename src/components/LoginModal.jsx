@@ -301,7 +301,7 @@ setIsPhone(false);
               <div className="absolute top-4 left-4 md:top-6 md:left-6 z-20">
             {/* <div className="absolute top-6 left-6 z-20"> */}
               <span className="font-heading text-2xl font-bold text-white tracking-wider">
-                LM <span className="text-primary italic">Showroom</span>
+              Nirini 
               </span>
             </div>
           </div>
@@ -439,7 +439,7 @@ setIsPhone(false);
             </form>
 
             <p className="text-center text-xs text-stone-500 mt-4">
-              New to LM Showroom?{" "}
+              New to Nirini?{" "}
               <Link
                 to="/register"
                 onClick={closeLoginModal}

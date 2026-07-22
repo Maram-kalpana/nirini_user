@@ -76,6 +76,80 @@ const getQuantityText = (
   return `Qty: ${quantity}`;
 };
 
+
+const getDeliveryDayRange = (
+  value = "5-7 Days"
+) => {
+  const numbers =
+    String(value)
+      .match(/\d+/g)
+      ?.map(Number)
+      .filter(Number.isFinite) ||
+    [];
+
+  if (!numbers.length) {
+    return {
+      minimumDays: 5,
+      maximumDays: 7,
+    };
+  }
+
+  if (numbers.length === 1) {
+    return {
+      minimumDays:
+        numbers[0],
+
+      maximumDays:
+        numbers[0],
+    };
+  }
+
+  return {
+    minimumDays:
+      Math.min(...numbers),
+
+    maximumDays:
+      Math.max(...numbers),
+  };
+};
+
+const addDeliveryDays = (
+  startDate,
+  days
+) => {
+  const date =
+    new Date(startDate);
+
+  date.setHours(
+    0,
+    0,
+    0,
+    0
+  );
+
+  date.setDate(
+    date.getDate() +
+      Number(days || 0)
+  );
+
+  return date;
+};
+
+const formatDeliveryDate = (
+  value
+) =>
+  new Date(value)
+    .toLocaleDateString(
+      "en-IN",
+      {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }
+    );
+
+
 const Checkout = () => {
   const { cart, clearCart, fetchCart, customer } = useShop();
   const navigate = useNavigate();
@@ -106,7 +180,17 @@ const [shippingLoading, setShippingLoading] =
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [discount, setDiscount] = useState(0);
   const [couponMessage, setCouponMessage] = useState("");
-  const [estimatedDelivery, setEstimatedDelivery] = useState("");
+  
+  // const [estimatedDelivery, setEstimatedDelivery] = useState("");
+  const [
+  estimatedDelivery,
+  setEstimatedDelivery,
+] = useState({
+  label: "",
+  minimumDate: "",
+  maximumDate: "",
+});
+
   const [formErrors, setFormErrors] = useState({});
   const [formData, setFormData] = useState({
     email: "",
@@ -414,12 +498,58 @@ const total = Math.max(
 
   // Generate estimated delivery date
   useEffect(() => {
-    const today = new Date();
-    const deliveryDate = new Date(today);
-    deliveryDate.setDate(today.getDate() + 5);
-    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    setEstimatedDelivery(deliveryDate.toLocaleDateString('en-IN', options));
-  }, []);
+  const deliveryText =
+    shippingSettings
+      ?.estimated_delivery_days ||
+    "5-7 Days";
+
+  const {
+    minimumDays,
+    maximumDays,
+  } = getDeliveryDayRange(
+    deliveryText
+  );
+
+  const today =
+    new Date();
+
+  const minimumDate =
+    addDeliveryDays(
+      today,
+      minimumDays
+    );
+
+  const maximumDate =
+    addDeliveryDays(
+      today,
+      maximumDays
+    );
+
+  setEstimatedDelivery({
+    label:
+      deliveryText,
+
+    minimumDate:
+      formatDeliveryDate(
+        minimumDate
+      ),
+
+    maximumDate:
+      formatDeliveryDate(
+        maximumDate
+      ),
+  });
+}, [
+  shippingSettings
+    ?.estimated_delivery_days,
+]);
+  // useEffect(() => {
+  //   const today = new Date();
+  //   const deliveryDate = new Date(today);
+  //   // deliveryDate.setDate(today.getDate() + 5);
+  //   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  //   setEstimatedDelivery(deliveryDate.toLocaleDateString('en-IN', options));
+  // }, []);
 
   const handleSelectAddress = (addressId) => {
     const addr = savedAddresses.find((item) => String(item.id) === String(addressId));
@@ -604,7 +734,7 @@ const total = Math.max(
           key: paymentOrder.key_id,
           amount: paymentOrder.amount,
           currency: paymentOrder.currency || "INR",
-          name: "LM Showroom",
+          name: "Nirini",
           description: "Order Payment",
           order_id: paymentOrder.razorpay_order_id,
           prefill: {
@@ -1148,7 +1278,26 @@ const total = Math.max(
               <div className="mb-6 p-3 bg-stone-50 rounded-xl">
                 <p className="text-xs text-stone-600 flex items-center gap-2">
                   <Calendar className="w-3.5 h-3.5 text-primary" />
-                  Estimated Delivery: <span className="font-medium">{estimatedDelivery}</span>
+                  {/* Estimated Delivery: <span className="font-medium">{estimatedDelivery}</span> */}
+                  Estimated Delivery: <span className="font-medium">
+                    {shippingLoading
+  ? "Checking delivery date..."
+  : estimatedDelivery
+        .minimumDate &&
+    estimatedDelivery
+        .maximumDate
+  ? estimatedDelivery
+        .minimumDate ===
+    estimatedDelivery
+        .maximumDate
+    ? estimatedDelivery
+        .maximumDate
+    : `${estimatedDelivery.minimumDate} - ${estimatedDelivery.maximumDate}`
+  : shippingSettings
+        .estimated_delivery_days ||
+    "5-7 Days"}
+                    {/* {estimatedDelivery} */}
+                    </span>
                 </p>
               </div>
 
@@ -1203,6 +1352,11 @@ export default Checkout;
 
 
 
+
+
+
+
+
 // import React, { useState, useEffect } from "react";
 // import { Link, useNavigate, useLocation } from "react-router-dom";
 // import { 
@@ -1216,6 +1370,17 @@ export default Checkout;
 // import { createAddress, updateAddress, getAddresses } from "@/services/addressService";
 // import { getCustomerProfile } from "@/services/customerAuthService";
 // import { getImageUrl } from "@/api/axiosClient";
+// import {
+//   getPublicSettings,
+// } from "@/services/settingService";
+// import {
+//   normalizeShippingSettings,
+//   calculateShippingCharge,
+// } from "@/utils/shippingHelpers";
+// import {
+//   calculateCartIncludedGst,
+// } from "@/utils/gstHelpers";
+
 
 // const mapAddressToForm = (addr, customerEmail = "") => {
 //   const nameParts = String(addr.full_name || "").trim().split(" ");
@@ -1233,12 +1398,66 @@ export default Checkout;
 //   };
 // };
 
+// const getSaleMode = (
+//   item
+// ) =>
+//   String(
+//     item.sale_mode ||
+//       item.item_data
+//         ?.sale_mode ||
+//       "piece"
+//   )
+//     .trim()
+//     .toLowerCase();
+
+// const getQuantityText = (
+//   item
+// ) => {
+//   const quantity =
+//     Number(
+//       item.qty ||
+//       item.quantity ||
+//       1
+//     );
+
+//   const saleMode =
+//     getSaleMode(item);
+
+//   if (
+//     saleMode === "meter"
+//   ) {
+//     return `${quantity} ${
+//       item.unit_name ||
+//       "meter"
+//     }`;
+//   }
+
+//   return `Qty: ${quantity}`;
+// };
+
 // const Checkout = () => {
 //   const { cart, clearCart, fetchCart, customer } = useShop();
 //   const navigate = useNavigate();
 //   const location = useLocation();
 //   const [saveInfo, setSaveInfo] = useState(false);
 //   const [placingOrder, setPlacingOrder] = useState(false);
+
+//   const [shippingSettings, setShippingSettings] =
+//   useState({
+//     shipping_enabled: false,
+//     shipping_charge: 0,
+//     free_shipping_enabled: false,
+//     free_shipping_above: 0,
+//     shipping_label: "Standard Delivery",
+//     estimated_delivery_days: "5-7 Days",
+//   });
+
+// const [shippingLoading, setShippingLoading] =
+//   useState(true);
+
+//   const [shippingError, setShippingError] =
+//   useState("");
+
 //   const [savedAddresses, setSavedAddresses] = useState([]);
 //   const [selectedAddressId, setSelectedAddressId] = useState(null);
 //   const [couponCode, setCouponCode] = useState("");
@@ -1261,13 +1480,56 @@ export default Checkout;
 //     country: "India"
 //   });
 
+
 //   // Trust badges
-//   const trustBadges = [
-//     { icon: ShieldCheck, title: "Secure", desc: "256-bit SSL" },
-//     { icon: Truck, title: "Free Shipping", desc: "Above ₹999" },
-//     { icon: Clock, title: "Easy Returns", desc: "7-day policy" },
-//     { icon: Award, title: "Authentic", desc: "100% genuine" }
-//   ];
+//     const shippingBadge = !shippingSettings.shipping_enabled
+//   ? {
+//       title: "Free Shipping",
+//       desc: "On all orders",
+//     }
+//   : shippingSettings.free_shipping_enabled
+//   ? {
+//       title: "Free Shipping",
+//       desc: `Above ₹${Number(
+//         shippingSettings.free_shipping_above || 0
+//       ).toLocaleString("en-IN")}`,
+//     }
+//   : {
+//       title: shippingSettings.shipping_label ||
+//         "Standard Delivery",
+//       desc: `₹${Number(
+//         shippingSettings.shipping_charge || 0
+//       ).toLocaleString("en-IN")}`,
+//     };
+
+//     const trustBadges = [
+//       {
+//         icon: ShieldCheck,
+//         title: "Secure",
+//         desc: "256-bit SSL",
+//       },
+//       {
+//         icon: Truck,
+//         title: shippingBadge.title,
+//         desc: shippingBadge.desc,
+//       },
+//       {
+//         icon: Clock,
+//         title: "Easy Returns",
+//         desc: "7-day policy",
+//       },
+//       {
+//         icon: Award,
+//         title: "Authentic",
+//         desc: "100% genuine",
+//       },
+//     ];
+//   // const trustBadges = [
+//   //   { icon: ShieldCheck, title: "Secure", desc: "256-bit SSL" },
+//   //   { icon: Truck, title: "Free Shipping", desc: "Above ₹999" },
+//   //   { icon: Clock, title: "Easy Returns", desc: "7-day policy" },
+//   //   { icon: Award, title: "Authentic", desc: "100% genuine" }
+//   // ];
 
 //   // Price Calculation Logic
 //   const getNumericPrice = (priceVal) => {
@@ -1282,12 +1544,71 @@ export default Checkout;
 //       sum + getNumericPrice(item.price) * Number(item.qty || item.quantity || 1),
 //     0
 //   );
-//   const totalQuantity = cart.reduce(
-//     (sum, item) => sum + Number(item.qty || item.quantity || 1),
+//   // const totalQuantity = cart.reduce(
+//   //   (sum, item) => sum + Number(item.qty || item.quantity || 1),
+//   //   0
+//   // );
+
+//   const totalQuantity =
+//   cart.reduce(
+//     (sum, item) =>
+//       sum +
+//       (
+//         getSaleMode(item) ===
+//         "meter"
+//           ? 1
+//           : Number(
+//               item.qty ||
+//               item.quantity ||
+//               1
+//             )
+//       ),
 //     0
 //   );
-//   const shipping = subtotal > 999 || subtotal === 0 ? 0 : 99;
-//   const total = Math.max(0, subtotal + shipping - discount);
+  
+//   // const shipping = subtotal > 999 || subtotal === 0 ? 0 : 99;
+//   // const total = Math.max(0, subtotal + shipping - discount);
+// //   const getShippingCharge = () => {
+// //   if (!shippingSettings.shipping_enabled) {
+// //     return 0;
+// //   }
+
+// //   if (
+// //     shippingSettings.free_shipping_enabled &&
+// //     shippingSettings.free_shipping_above > 0 &&
+// //     subtotal >=
+// //       shippingSettings.free_shipping_above
+// //   ) {
+// //     return 0;
+// //   }
+
+// //   return Number(
+// //     shippingSettings.shipping_charge || 0
+// //   );
+// // };
+
+// // const shipping = getShippingCharge();
+// const shipping =
+//   calculateShippingCharge(
+//     subtotal,
+//     shippingSettings
+//   );
+
+//   const gstAmount =
+//   calculateCartIncludedGst({
+//     cart,
+//     subtotal,
+//     discount,
+//   });
+// const total = Math.max(
+//   0,
+//   subtotal + shipping - discount
+// );
+
+// // const total = Math.max(
+// //   0,
+// //   subtotal + shipping - discount
+// // );
 
 //   useEffect(() => {
 //     fetchCart();
@@ -1351,6 +1672,104 @@ export default Checkout;
 
 //     loadProfileAndAddresses();
 //   }, [customer]);
+
+
+//   useEffect(() => {
+//   const loadShippingSettings =
+//     async () => {
+//       try {
+//         setShippingLoading(true);
+//         setShippingError("");
+
+//         const publicSettings =
+//           await getPublicSettings();
+
+//         setShippingSettings(
+//           normalizeShippingSettings(
+//             publicSettings?.shipping || {}
+//           )
+//         );
+//       } catch (error) {
+//         console.error(
+//           "Shipping settings fetch error:",
+//           error
+//         );
+
+//         setShippingError(
+//           "Unable to load delivery charges. Please try again."
+//         );
+//       } finally {
+//         setShippingLoading(false);
+//       }
+//     };
+
+//   loadShippingSettings();
+// }, []);
+// //   useEffect(() => {
+// //   const loadShippingSettings = async () => {
+// //     try {
+// //       setShippingLoading(true);
+
+// //       const publicSettings =
+// //         await getPublicSettings();
+
+// //       const serverShipping =
+// //         publicSettings?.shipping || {};
+
+// //       setShippingSettings({
+// //         shipping_enabled:
+// //           serverShipping.shipping_enabled === true ||
+// //           serverShipping.shipping_enabled === 1 ||
+// //           serverShipping.shipping_enabled === "1" ||
+// //           serverShipping.shipping_enabled === "true",
+
+// //         shipping_charge: Number(
+// //           serverShipping.shipping_charge || 0
+// //         ),
+
+// //         free_shipping_enabled:
+// //           serverShipping.free_shipping_enabled === true ||
+// //           serverShipping.free_shipping_enabled === 1 ||
+// //           serverShipping.free_shipping_enabled === "1" ||
+// //           serverShipping.free_shipping_enabled === "true",
+
+// //         free_shipping_above: Number(
+// //           serverShipping.free_shipping_above || 0
+// //         ),
+
+// //         shipping_label:
+// //           serverShipping.shipping_label ||
+// //           "Standard Delivery",
+
+// //         estimated_delivery_days:
+// //           serverShipping.estimated_delivery_days ||
+// //           "5-7 Days",
+// //       });
+// //     } catch (error) {
+// //       console.error(
+// //         "Shipping settings fetch error:",
+// //         error
+// //       );
+
+// //       /*
+// //        * Settings fetch fail ayithe safe fallback:
+// //        * free shipping.
+// //        */
+// //       setShippingSettings({
+// //         shipping_enabled: false,
+// //         shipping_charge: 0,
+// //         free_shipping_enabled: false,
+// //         free_shipping_above: 0,
+// //         shipping_label: "Standard Delivery",
+// //         estimated_delivery_days: "5-7 Days",
+// //       });
+// //     } finally {
+// //       setShippingLoading(false);
+// //     }
+// //   };
+
+// //   loadShippingSettings();
+// // }, []);
 
 //   // Generate estimated delivery date
 //   useEffect(() => {
@@ -1463,6 +1882,7 @@ export default Checkout;
 //     subtotal,
 //     shipping_charge: shipping,
 //     tax_amount: taxAmount,
+//     gst_amount: gstAmount,
 //     total_amount: total,
 //   });
 
@@ -1487,6 +1907,18 @@ export default Checkout;
 //       return;
 //     }
 
+//      // Add here
+//   if (shippingLoading) {
+//     alert(
+//       "Please wait while delivery charges are loading."
+//     );
+//     return;
+//   }
+
+//   if (shippingError) {
+//     alert(shippingError);
+//     return;
+//   }
 //     const errors = validateForm();
 //     if (Object.keys(errors).length > 0) {
 //       setFormErrors(errors);
@@ -2036,8 +2468,26 @@ export default Checkout;
 //                     <span>-₹{discount.toLocaleString("en-IN")}</span>
 //                   </div>
 //                 )}
+
+//                                   {gstAmount > 0 && (
+//   <div className="flex justify-between text-stone-600">
+//     <span>GST Included</span>
+
+//     <span>
+//       ₹
+//       {gstAmount.toLocaleString(
+//         "en-IN",
+//         {
+//           minimumFractionDigits: 2,
+//           maximumFractionDigits: 2,
+//         }
+//       )}
+//     </span>
+//   </div>
+// )}
 //                 <div className="flex justify-between text-stone-600">
 //                   <span>Shipping</span>
+
 //                   {shipping === 0 ? (
 //                     <span className="text-green-600 font-medium flex items-center gap-1">
 //                       <Truck className="w-3 h-3" /> Free
@@ -2062,14 +2512,38 @@ export default Checkout;
 //               </div>
 
 //               {/* Submit Button */}
-//               <button 
+//               <button
+//   form="checkout-form"
+//   type="submit"
+//   disabled={
+//     placingOrder ||
+//     shippingLoading ||
+//     Boolean(shippingError) ||
+//     cart.length === 0
+//   }
+//   className="w-full py-4 rounded-xl font-body text-sm font-bold uppercase tracking-widest transition-all bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+// >
+//   {shippingLoading
+//     ? "Checking Shipping..."
+//     : placingOrder
+//     ? "Processing Payment..."
+//     : shippingError
+//     ? "Shipping Unavailable"
+//     : `Pay ₹${total.toLocaleString("en-IN")}`}
+//   {!shippingLoading &&
+//     !placingOrder &&
+//     !shippingError && (
+//       <ShieldCheck className="w-5 h-5" />
+//     )}
+// </button>
+//               {/* <button 
 //                 form="checkout-form"
 //                 type="submit"
 //                 disabled={placingOrder || cart.length === 0}
 //                 className="w-full bg-primary text-white py-4 rounded-xl font-body text-sm font-bold uppercase tracking-widest hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
 //               >
 //                 {placingOrder ? "Processing Payment..." : `Pay ₹${total.toLocaleString("en-IN")}`} <ShieldCheck className="w-5 h-5" />
-//               </button>
+//               </button> */}
 
 //               <p className="text-[10px] text-stone-400 text-center mt-4">
 //                 By placing your order, you agree to our Terms & Conditions and Privacy Policy.
@@ -2084,5 +2558,10 @@ export default Checkout;
 // };
 
 // export default Checkout;
+
+
+
+
+
 
 

@@ -75,25 +75,25 @@ const Navbar = () => {
   ];
 
   const topPromoItems = [
-  {
-    icon: "⭐",
-    text: "5000+ Reviews On Instagram",
-  },
+  // {
+  //   icon: "⭐",
+  //   text: "5000+ Reviews On Instagram",
+  // },
   {
     icon: "🔒",
     text: "100% Safe Payments",
   },
   {
     icon: "🎁",
-    text: "Order Above 6 Meters To Get 5% Off",
+    text: "Order Above 6 items To Get 5% Off",
   },
   {
     icon: "🎁",
-    text: "Order Above 10 Meters To Get 8% Off",
+    text: "Order Above 10 items To Get 8% Off",
   },
   {
     icon: "🎁",
-    text: "Order Above 15 Meters To Get 10% Off",
+    text: "Order Above 15 items To Get 10% Off",
   },
   {
     icon: "🤝",
@@ -477,7 +477,7 @@ const categoryPath = hasSubCategories
           {storeInfo.email && (
             <a
               href={`mailto:${storeInfo.email}`}
-              className="flex items-center gap-1.5 px-5 text-xs whitespace-nowrap hover:text-orange-100 transition-colors"
+              className="flex items-center gap-1.5 px-5 text-xs whitespace-nowrap hover:text-gold-100 transition-colors"
             >
               <Mail className="w-3 h-3 flex-shrink-0" />
               <span>{storeInfo.email}</span>
@@ -487,7 +487,7 @@ const categoryPath = hasSubCategories
           {storeInfo.phone && (
             <a
               href={`tel:${String(storeInfo.phone).replace(/\D/g, "")}`}
-              className="flex items-center gap-1.5 px-5 text-xs whitespace-nowrap hover:text-orange-100 transition-colors"
+              className="flex items-center gap-1.5 px-5 text-xs whitespace-nowrap hover:text-gold-100 transition-colors"
             >
               <Phone className="w-3 h-3 flex-shrink-0" />
               <span>{storeInfo.phone}</span>
@@ -506,14 +506,14 @@ const categoryPath = hasSubCategories
 
           <Link
             to="/track-order"
-            className="px-5 text-xs whitespace-nowrap hover:text-orange-100 transition-colors"
+            className="px-5 text-xs whitespace-nowrap hover:text-gold-100 transition-colors"
           >
             Track Order
           </Link>
 
           <Link
             to="/contact"
-            className="px-5 text-xs whitespace-nowrap hover:text-orange-100 transition-colors"
+            className="px-5 text-xs whitespace-nowrap hover:text-gold-100 transition-colors"
           >
             Store Locator
           </Link>
@@ -560,7 +560,7 @@ const categoryPath = hasSubCategories
                 {storeInfo.email && (
                   <a
                     href={`mailto:${storeInfo.email}`}
-                    className="flex items-center gap-1.5 text-xs hover:text-orange-100 transition-colors truncate"
+                    className="flex items-center gap-1.5 text-xs hover:text-gold-100 transition-colors truncate"
                   >
                     <Mail className="w-3 h-3 flex-shrink-0" />
 
@@ -575,7 +575,7 @@ const categoryPath = hasSubCategories
                     href={`tel:${String(
                       storeInfo.phone
                     ).replace(/\D/g, "")}`}
-                    className="hidden sm:flex items-center gap-1.5 text-xs hover:text-orange-100 transition-colors"
+                    className="hidden sm:flex items-center gap-1.5 text-xs hover:text-gold-100 transition-colors"
                   >
                     <Phone className="w-3 h-3" />
 
@@ -587,14 +587,14 @@ const categoryPath = hasSubCategories
               <div className="hidden md:flex items-center gap-5 text-xs flex-shrink-0">
                 <Link
                   to="/track-order"
-                  className="hover:text-orange-100"
+                  className="hover:text-gold-100"
                 >
                   Track Order
                 </Link>
 
                 <Link
                   to="/contact"
-                  className="hover:text-orange-100"
+                  className="hover:text-gold-100"
                 >
                   Store Locator
                 </Link>
@@ -614,7 +614,7 @@ const categoryPath = hasSubCategories
             >
               <img
                 src={storeInfo.logo || "/logo.png"}
-                alt="LM Shop"
+                alt="Nirini"
                  className="h-12 lg:h-16 w-auto max-w-[125px] lg:max-w-[145px] object-contain"
                 // className="h-11 lg:h-12 w-auto max-w-[100px] lg:max-w-[115px] object-contain"
               />
@@ -734,7 +734,7 @@ const categoryPath = hasSubCategories
     text-sm
     font-semibold
     text-primary
-    hover:text-orange-600
+    hover:text-gold-600
     transition-colors
   "
 >
@@ -857,7 +857,7 @@ style={{
                     uppercase
                     tracking-[0.14em]
                     mb-4
-                    hover:text-orange-600
+                    hover:text-gold-600
                     transition-colors
                     break-words
                   "
@@ -928,7 +928,7 @@ style={{
             text-sm
             font-semibold
             text-primary
-            hover:text-orange-600
+            hover:text-gold
             transition-colors
           "
         >
@@ -1239,7 +1239,7 @@ style={{
                     storeInfo.logo ||
                     "/logo.png"
                   }
-                  alt="LM Shop"
+                  alt="Nirini"
                   className="h-10 w-auto max-w-[115px] object-contain"
                 />
               </Link>
@@ -1875,20 +1875,20 @@ export default Navbar;
 //             <div className="container flex justify-between items-center py-2 px-4">
 //               <div className="flex items-center gap-6">
 //                 {storeInfo.email && (
-//                     <a href={`mailto:${storeInfo.email}`} className="flex items-center gap-1.5 text-xs hover:text-orange-100 transition-colors">
+//                     <a href={`mailto:${storeInfo.email}`} className="flex items-center gap-1.5 text-xs hover:text-gold-100 transition-colors">
 //                       <Mail className="w-3 h-3" /> {storeInfo.email}
 //                     </a>
 //                   )}
 
 //                 {storeInfo.phone && (
-//                   <a href={`tel:${String(storeInfo.phone).replace(/\D/g, "")}`} className="hidden sm:flex items-center gap-1.5 text-xs hover:text-orange-100 transition-colors">
+//                   <a href={`tel:${String(storeInfo.phone).replace(/\D/g, "")}`} className="hidden sm:flex items-center gap-1.5 text-xs hover:text-gold-100 transition-colors">
 //                     <Phone className="w-3 h-3" /> {storeInfo.phone}
 //                   </a>
 //                 )}
 //               </div>
 //               <div className="hidden md:flex items-center gap-6 text-xs">
-//                 <Link to="/track-order" className="flex items-center gap-1.5 hover:text-orange-100 transition-colors">Track Order</Link>
-//                 <Link to="/contact" className="flex items-center gap-1.5 hover:text-orange-100 transition-colors">Store Locator</Link>
+//                 <Link to="/track-order" className="flex items-center gap-1.5 hover:text-gold-100 transition-colors">Track Order</Link>
+//                 <Link to="/contact" className="flex items-center gap-1.5 hover:text-gold-100 transition-colors">Store Locator</Link>
 //               </div>
 //             </div>
 //           </div>
@@ -1900,10 +1900,10 @@ export default Navbar;
 //             <Link to="/" className="flex items-center">
 //             <img
 //               src={storeInfo.logo || "/logo.png"}
-//               alt="LM Shop"
+//               alt="Nirini"
 //               className="h-14 object-contain"
 //             />
-//             {/* <img src={storeInfo.logo} alt="LM Shop" className="h-14 object-contain" /> */}
+//             {/* <img src={storeInfo.logo} alt="Nirini" className="h-14 object-contain" /> */}
               
 //             </Link>
 
@@ -1927,7 +1927,7 @@ export default Navbar;
 //                                       path: column.subPath || column.links[0]?.path,
 //                                     })
 //                                   }
-//                                   className="text-xs font-bold text-primary uppercase tracking-wider mb-3 pb-2 border-b border-gray-100 hover:text-orange-600 transition-colors w-full text-left"
+//                                   className="text-xs font-bold text-primary uppercase tracking-wider mb-3 pb-2 border-b border-gray-100 hover:text-gold-600 transition-colors w-full text-left"
 //                                 >
 //                                   {column.title}
 //                                 </button>
@@ -1962,7 +1962,7 @@ export default Navbar;
 //                         </div>
 //                       </div>
 //                       <div className="bg-gray-50 px-6 py-2.5 border-t border-gray-100 flex items-center justify-between">
-//                         <Link to={link.path} className="text-xs font-semibold text-primary hover:text-orange-600 transition-colors flex items-center gap-1" onClick={() => setActiveDropdown(null)}>
+//                         <Link to={link.path} className="text-xs font-semibold text-primary hover:text-gold-600 transition-colors flex items-center gap-1" onClick={() => setActiveDropdown(null)}>
 //                           View All {link.label} →
 //                         </Link>
 //                         <span className="text-[10px] text-gray-400 flex items-center gap-1">
@@ -2186,7 +2186,7 @@ export default Navbar;
 //             <div className="p-4 border-b flex justify-between items-center">
 //               <img
 //                 src={storeInfo.logo || "/logo.png"}
-//                 alt="LM Shop"
+//                 alt="Nirini"
 //                 className="h-8 object-contain"
 //               />
 //               {/* <img src={storeInfo.logo} alt="LM Shop" className="h-8 object-contain" /> */}

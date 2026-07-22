@@ -13,11 +13,11 @@ const Index = () => (
   <div className="min-h-screen">
     {/* Navbar yahan se hata diya gaya hai */}
     <HeroSection />
-    <TrustStrip />
+    {/* <TrustStrip /> */}
     <BestOfSeason />
     <ProductGrid />
     <ShopByCategory />
-    <InstagramFeed />
+    {/* <InstagramFeed /> */}
     <FeaturedBanner />
     <AboutUs/>
     {/* <CustomerReviews /> */}

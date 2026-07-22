@@ -258,7 +258,7 @@ setContactInfo({
             Get in <span className="text-primary italic">Touch</span>
           </h1>
           <p className="font-body text-gray-200 text-sm md:text-base max-w-2xl mx-auto">
-            Visit our LM Shopping Mall or drop us a message for any inquiries about our exclusive collections
+            Visit our Nirini or drop us a message for any inquiries about our exclusive collections
           </p>
         </div>
       </div>
