@@ -246,7 +246,7 @@ const Register = () => {
             to="/"
             className="font-heading text-2xl sm:text-3xl font-bold text-stone-800 tracking-widest"
           >
-            LLM <span className="text-primary italic">Showroom</span>
+            Nirini
           </Link>
         </div>
 

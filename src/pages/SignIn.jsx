@@ -33,7 +33,7 @@ const SignIn = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
-  // const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [heroSlides, setHeroSlides] = useState([]);
 
@@ -300,7 +300,7 @@ const SignIn = () => {
               {isPhone && <p className="text-[9px] sm:text-[10px] text-stone-400 mt-0.5 sm:mt-1">Sign in with your registered phone and password</p>}
             </div>
 
-            {(isEmail || isPhone) && (
+            
               <div className="space-y-1 sm:space-y-1.5">
                 <div className="flex justify-between items-end">
                   <label className="font-body text-xs sm:text-sm font-medium text-stone-700 flex items-center gap-1.5 sm:gap-2">
@@ -331,9 +331,9 @@ const SignIn = () => {
                   </button>
                 </div>
               </div>
-            )}
+          
 
-            {(isEmail || isPhone) && (
+            
               <div className="flex items-center justify-between pt-0.5 sm:pt-1">
                 <label className="flex items-center gap-1.5 sm:gap-2 cursor-pointer group">
                   <input 
@@ -347,7 +347,7 @@ const SignIn = () => {
                   </span>
                 </label>
               </div>
-            )}
+            
 
             {errorMsg && (
               <div className="flex items-center gap-1.5 sm:gap-2 bg-red-50 border border-red-200 rounded-xl p-2.5 sm:p-3">

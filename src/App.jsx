@@ -51,6 +51,7 @@ import ShippingPolicy from "./pages/ShippingPolicy.jsx";
 import RefundPolicy from "./pages/RefundPolicy.jsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 import TermsConditions from "./pages/TermsConditions.jsx";
+import SetPassword from "./pages/SetPassword.jsx";
 
 // function ProductDetailPage() {
 //   const { slug } = useParams();
@@ -141,6 +142,7 @@ const App = () => {
                 path="/orders" 
                 element={<ProtectedRoute><Profile /></ProtectedRoute>} 
               />
+              <Route path="/set-password" element={<SetPassword />} />
               
               {/* ⚠️ 404 PAGE - MUST BE LAST */}
               <Route path="*" element={<NotFound />} />

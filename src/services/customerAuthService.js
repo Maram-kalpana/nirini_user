@@ -44,6 +44,9 @@ export const updateCustomerProfile = async (data) => {
   const res = await axiosClient.put("/storefront/auth/profile", data);
   return res.data;
 };
+export const setPasswordViaInvite = ({ token, password }) =>
+  axiosClient.post("/storefront/auth/set-password", { token, password })
+    .then((res) => res.data);
 
 export const updateCustomerAvatar = async (file, profileFields = {}) => {
   const formData = new FormData();
